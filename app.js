@@ -1,37 +1,37 @@
 const turnos = [
   {
     codigo: "A-014",
-    nombre: "Juan Pérez",
-    tramite: "Autorización de medicamentos",
-    modulo: "Módulo 1",
+    nombre: "Juan Perez",
+    tramite: "Autorizacion de medicamentos",
+    modulo: "Modulo 1",
     atendido: false
   },
   {
     codigo: "A-015",
-    nombre: "María Gómez",
-    tramite: "Asignación de citas médicas",
-    modulo: "Módulo 2",
+    nombre: "Maria Gomez",
+    tramite: "Asignacion de citas medicas",
+    modulo: "Modulo 2",
     atendido: false
   },
   {
     codigo: "A-016",
-    nombre: "Carlos Rodríguez",
+    nombre: "Carlos Rodriguez",
     tramite: "Entrega de resultados de laboratorio",
-    modulo: "Módulo 3",
+    modulo: "Modulo 3",
     atendido: false
   },
   {
     codigo: "A-017",
-    nombre: "Ana Martínez",
+    nombre: "Ana Martinez",
     tramite: "Afiliación y novedades",
-    modulo: "Módulo 1",
+    modulo: "Modulo 1",
     atendido: false
   },
   {
     codigo: "A-018",
-    nombre: "Luis Fernández",
-    tramite: "Radicación de incapacidades",
-    modulo: "Módulo 2",
+    nombre: "Luis Fernandez",
+    tramite: "Radicacion de incapacidades",
+    modulo: "Modulo 2",
     atendido: false
   },
   {
@@ -43,13 +43,14 @@ const turnos = [
   }
 ];
 
-const vernumero = document.getElementById('visornumero');
-const vermodulo = document.getElementById('visorModulo');
+const  vernumero = document.getElementById ('visornumero');
+const  vermodulo = document.getElementById('visormodulo');
 const verbuscador = document.getElementById('buscador');
 const vercontadorfila = document.getElementById('contadorFila');
 const verlistadeespera = document.getElementById('listaEspera');
 const verfilavacia = document.getElementById('mensajeVacio');
 const verbotonllamar = document.getElementById('btnLlamar');
+
 
 function pintarFila() {
   verlistadeespera.innerHTML = '';
@@ -59,6 +60,9 @@ function pintarFila() {
 
     let li = document.createElement("li");
     li.className = "turno";
+
+    li.dataset.codigo = turnoActual.codigo;
+    li.dataset.modulo = turnoActual.modulo;
 
     let spanCodigo = document.createElement("span");
     spanCodigo.className = "turno__codigo";
@@ -85,36 +89,97 @@ function pintarFila() {
       spanEstado.textContent = "En espera";
     }
 
+    let botonCancelar = document.createElement("button");
+    botonCancelar.className = "turno__cancelar";
+    botonCancelar.textContent = "Cancelar";
+    botonCancelar.dataset.accion = "cancelar";
+
     divDatos.appendChild(pNombre);
     divDatos.appendChild(pTramite);
 
     li.appendChild(spanCodigo);
     li.appendChild(divDatos);
     li.appendChild(spanEstado);
+    li.appendChild(botonCancelar);
 
     verlistadeespera.appendChild(li);
   }
+
+  actualizarContador();
+  aplicarBusqueda();
 }
 
 function llamarSiguiente() {
   let turnoEncontrado = false;
 
+  
   for (let i = 0; i < turnos.length; i++) {
+    
+    
     if (turnos[i].atendido === false) {
+      
+      
       turnos[i].atendido = true;
+      
       
       vernumero.textContent = turnos[i].codigo;
       vermodulo.textContent = turnos[i].modulo;
       
       turnoEncontrado = true; 
       
+      
       break; 
     }
   }
 
+  
   pintarFila();
 }
 
-verbotonllamar.addEventListener('click', llamarSiguiente);
+
+function actualizarContador() {
+  const turnosEnEspera = document.querySelectorAll('.turno:not(.turno--atendido)');
+  vercontadorfila.textContent = turnosEnEspera.length;
+}
+
+
+btnLlamar.addEventListener('click', llamarSiguiente);
+
 
 pintarFila();
+
+verlistadeespera.addEventListener('click', function(evento) {
+  if (evento.target.dataset.accion === "cancelar") {
+    
+    let codigoEliminar = evento.target.parentElement.dataset.codigo;
+    
+    for (let i = 0; i < turnos.length; i++) {
+      if (turnos[i].codigo === codigoEliminar) {
+        turnos.splice(i, 1); 
+        break; 
+      }
+    }
+    
+    pintarFila();
+  }
+});
+
+
+function aplicarBusqueda() {
+  let textoBuscado = verbuscador.value.toLowerCase();
+  let turnosVisuales = document.querySelectorAll('.turno');
+
+  for (let i = 0; i < turnosVisuales.length; i++) {
+    let contenido = turnosVisuales[i].textContent.toLowerCase();
+    
+    if (contenido.includes(textoBuscado)) {
+      turnosVisuales[i].classList.remove("turno--oculto");
+    } else {
+      turnosVisuales[i].classList.add("turno--oculto");
+    }
+  }
+}
+
+verbuscador.addEventListener('input', aplicarBusqueda);
+
+
